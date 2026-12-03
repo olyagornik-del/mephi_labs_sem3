@@ -27,3 +27,21 @@ add_executable(lab1_tests
 )
 target_compile_options(lab1_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab1_tests PRIVATE -fsanitize=address,undefined)
+
+# ЛР-1: окно словаря. Тесты структур можно собрать и без wxWidgets.
+find_package(wxWidgets QUIET COMPONENTS core base)
+if(wxWidgets_FOUND)
+    add_executable(lab1 MACOSX_BUNDLE
+            ui/lab1/Lab1App.cpp
+            ui/lab1/Lab1Frame.cpp
+            ui/lab1/Lab1Frame.h
+            ui/lab1/TreeView.cpp
+            ui/lab1/TreeView.h
+            ui/lab1/HashView.cpp
+            ui/lab1/HashView.h
+            ui/lab1/DictionaryCard.h
+    )
+    target_link_libraries(lab1 PRIVATE wxWidgets::wxWidgets)
+else()
+    message(STATUS "wxWidgets не найдена. Для цели lab1 установите wxWidgets и перезагрузите CMake.")
+endif()
