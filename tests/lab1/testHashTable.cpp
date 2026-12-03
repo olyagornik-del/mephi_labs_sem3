@@ -154,6 +154,37 @@ void testHashTableStress() {
     printf("  [OK] testHashTableStress\n");
 }
 
+void testHashTableVisitBucket() {
+    auto hash = [](int item) { return static_cast<std::size_t>(item); };
+    HashTable<int, decltype(hash)> Table;
+    Table.Insert(1);
+    Table.Insert(9);
+
+    // при восьми корзинах оба ключа лежат в одной цепочке в порядке вставки
+    int expected[] = {1, 9};
+    int visited = 0;
+    Table.VisitBucket(1, [&](int item) {
+        assert(visited < 2);
+        assert(item == expected[visited++]);
+    });
+    assert(visited == 2);
+    Table.VisitBucket(0, [](int) { assert(false); }); // пустая корзина
+
+    // девятая запись расширяет таблицу, после перестройки ключ 9 переезжает в корзину 9
+    for (int item = 2; item <= 8; item++)
+        Table.Insert(item);
+    assert(Table.GetBucketCount() == 16);
+    int count1 = 0;
+    int count9 = 0;
+    Table.VisitBucket(1, [&](int item) { assert(item == 1); count1++; });
+    Table.VisitBucket(9, [&](int item) { assert(item == 9); count9++; });
+    assert(count1 == 1 && count9 == 1);
+    Table.Remove(9);
+    Table.VisitBucket(9, [](int) { assert(false); }); // цепочка обновилась после удаления
+
+    printf("  [OK] testHashTableVisitBucket\n");
+}
+
 void testHashTableAll() {
     printf("=== Тесты HashTable ===\n");
     testHashTableEmpty();
@@ -164,5 +195,6 @@ void testHashTableAll() {
     testHashTablePattern();
     testHashTableCopy();
     testHashTableStress();
+    testHashTableVisitBucket();
     printf("=== Все тесты пройдены! ===\n\n");
 }

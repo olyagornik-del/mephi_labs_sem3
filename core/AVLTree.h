@@ -194,6 +194,16 @@ private:
         delete node;
     }
 
+    template <class Visitor>
+    static void WalkStructure(const Node *node, const T *parent, int depth, Visitor &visit) {
+        if (node == nullptr)
+            return;
+        // ЛКП задаёт порядок по горизонтали, глубина задаёт уровень на схеме
+        WalkStructure(node->left, &node->value, depth + 1, visit);
+        visit(node->value, parent, depth);
+        WalkStructure(node->right, &node->value, depth + 1, visit);
+    }
+
 public:
     class Iterator {
     private:
@@ -236,6 +246,13 @@ public:
     // после изменения дерева создаём новый итератор: старый путь может устареть
     Iterator GetIterator() const {
         return Iterator(root);
+    }
+
+    // передаём значение, значение родителя (nullptr у корня) и глубину
+    // указатель на значение родителя используется только во время обхода
+    template <class Visitor>
+    void VisitStructure(Visitor visit) const {
+        WalkStructure(root, nullptr, 0, visit);
     }
 
     // f получает исходное значение и возвращает преобразованное значение того же типа

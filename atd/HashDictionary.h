@@ -44,6 +44,12 @@ public:
     int GetCapacity() const override {
         return table.GetBucketCount();
     }
+
+    // окно получает записи из корзины без доступа к внутреннему списку
+    template <class Visitor>
+    void VisitBucket(int index, Visitor visit) const {
+        table.VisitBucket(index, visit);
+    }
 };
 
 #endif //LABS_HASHDICTIONARY_H

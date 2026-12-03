@@ -439,6 +439,29 @@ void testAVLEmptyOperations() {
     printf("  [OK] testAVLEmptyOperations\n");
 }
 
+void testAVLVisitStructure() {
+    AVLTree<int> Tree;
+    int visited = 0;
+    Tree.VisitStructure([&](const int &, const int *, int) { visited++; });
+    assert(visited == 0);
+
+    // вставка по порядку вызывает поворот: схема должна получить корень 20 и две связи
+    Tree.Insert(10);
+    Tree.Insert(20);
+    Tree.Insert(30);
+    int expected[] = {10, 20, 30};
+    Tree.VisitStructure([&](const int &value, const int *parent, int depth) {
+        assert(visited < 3);
+        assert(value == expected[visited++]);
+        if (value == 20)
+            assert(parent == nullptr && depth == 0);
+        else
+            assert(parent != nullptr && *parent == 20 && depth == 1);
+    });
+    assert(visited == 3);
+    printf("  [OK] testAVLVisitStructure\n");
+}
+
 void testAVLTreeAll() {
     printf("=== Тесты AVLTree ===\n");
     testAVLEmpty();
@@ -463,5 +486,6 @@ void testAVLTreeAll() {
     testAVLWhere();
     testAVLReduce();
     testAVLEmptyOperations();
+    testAVLVisitStructure();
     printf("=== Все тесты пройдены! ===\n\n");
 }

@@ -44,6 +44,12 @@ public:
     int GetCapacity() const override {
         return tree.GetCount();
     }
+
+    // схема читает реальные связи конкретного дерева через общий обход AVL
+    template <class Visitor>
+    void VisitStructure(Visitor visit) const {
+        tree.VisitStructure(visit);
+    }
 };
 
 #endif //LABS_TREEDICTIONARY_H

@@ -113,6 +113,14 @@ public:
     int GetBucketCount() const {
         return buckets.GetSize();
     }
+
+    // обходим фактическую цепочку корзины в порядке хранения
+    template <class Visitor>
+    void VisitBucket(int index, Visitor visit) const {
+        const LinkedList<T> &bucket = buckets.GetRef(index);
+        for (auto it = bucket.GetIterator(); it.HasNext(); it.Next())
+            visit(it.Current());
+    }
 };
 
 #endif //LABS_HASHTABLE_H
