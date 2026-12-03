@@ -238,16 +238,18 @@ public:
         return Iterator(root);
     }
 
+    // f получает исходное значение и возвращает преобразованное значение того же типа
     AVLTree Map(T (*f)(const T &)) const {
         if (f == nullptr)
             throw InvalidArgument("f");
-        AVLTree result(cmp);
-        // преобразование может поменять порядок, поэтому вставляем значения заново
+        AVLTree result(cmp); // новое дерево с тем же правилом сравнения
+        // преобразование может поменять порядок: Insert выбирает место и балансирует результат
         for (auto it = GetIterator(); it.HasNext(); it.Next())
             result.Insert(f(it.Current())); // совпавшие результаты — AlreadyExists
         return result;
     }
 
+    // f возвращает true для элементов, которые нужно скопировать в новое дерево
     AVLTree Where(bool (*f)(const T &)) const {
         if (f == nullptr)
             throw InvalidArgument("f");
@@ -259,10 +261,11 @@ public:
         return result;
     }
 
+    // сворачиваем дерево в один итог, например в сумму его элементов
     T Reduce(T (*f)(const T &, const T &), const T &start) const {
         if (f == nullptr)
             throw InvalidArgument("f");
-        T result = start;
+        T result = start; // для пустого дерева цикл пропустится, итогом останется start
         // сначала накопленный итог, затем очередной элемент обхода ЛКП
         for (auto it = GetIterator(); it.HasNext(); it.Next())
             result = f(result, it.Current());
