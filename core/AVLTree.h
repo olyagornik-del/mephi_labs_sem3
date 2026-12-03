@@ -3,6 +3,7 @@
 
 #include <algorithm> // std::max
 #include <functional> // std::less
+#include "DynamicArray.h"
 #include "../my_except.h"
 
 // сбалансированное (AVL) бинарное дерево поиска: слева от узла всё меньше него, справа — больше.
@@ -191,6 +192,49 @@ private:
     }
 
 public:
+    class Iterator {
+    private:
+        DynamicArray<const Node*> path; // последний указатель — текущий узел обхода ЛКП
+
+        void PushLeft(const Node *node) {
+            while (node != nullptr) {
+                int index = path.GetSize();
+                path.Resize(index + 1);
+                path.Set(index, node);
+                node = node->left;
+            }
+        }
+
+    public:
+        explicit Iterator(const Node *root) {
+            PushLeft(root);
+        }
+
+        bool HasNext() const {
+            return path.GetSize() > 0;
+        }
+
+        const T& Current() const {
+            if (!HasNext())
+                throw OutOfRange("итератор за границей дерева");
+            return path.Get(path.GetSize() - 1)->value;
+        }
+
+        void Next() {
+            if (!HasNext())
+                throw OutOfRange("итератор за границей дерева");
+            int last = path.GetSize() - 1;
+            const Node *current = path.Get(last);
+            path.Resize(last); // убираем из стека указатель, сам узел остаётся в дереве
+            PushLeft(current->right);
+        }
+    };
+
+    // после изменения дерева создаём новый итератор: старый путь может устареть
+    Iterator GetIterator() const {
+        return Iterator(root);
+    }
+
     //конструктор по умолчанию — пустое дерево
     AVLTree(): root(nullptr), count(0) {}
 

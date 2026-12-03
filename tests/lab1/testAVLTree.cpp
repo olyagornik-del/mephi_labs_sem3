@@ -296,6 +296,57 @@ void testAVLRemoveRebalance() {
     printf("  [OK] testAVLRemoveRebalance\n");
 }
 
+void testAVLIterator() {
+    AVLTree<int> Tree;
+    int items[] = {20, 10, 30, 25};
+    for (int item : items)
+        Tree.Insert(item);
+
+    const AVLTree<int> &view = Tree;
+    auto it = view.GetIterator();
+    int expected[] = {10, 20, 25, 30};
+    for (int item : expected) {
+        assert(it.HasNext());
+        assert(it.Current() == item);
+        it.Next();
+    }
+    assert(!it.HasNext());
+    bool threw = false;
+    try { it.Next(); } catch (const OutOfRange&) { threw = true; }
+    assert(threw);
+
+    printf("  [OK] testAVLIterator\n");
+}
+
+void testAVLIteratorEmpty() {
+    AVLTree<int> Tree;
+    auto it = Tree.GetIterator();
+    assert(!it.HasNext());
+    bool threw = false;
+    try { it.Current(); } catch (const OutOfRange&) { threw = true; }
+    assert(threw);
+
+    printf("  [OK] testAVLIteratorEmpty\n");
+}
+
+void testAVLIteratorReverseOrder() {
+    AVLTree<int, std::greater<int>> Tree;
+    Tree.Insert(20);
+    Tree.Insert(10);
+    Tree.Insert(30);
+
+    auto it = Tree.GetIterator();
+    int expected[] = {30, 20, 10};
+    for (int item : expected) {
+        assert(it.HasNext());
+        assert(it.Current() == item);
+        it.Next();
+    }
+    assert(!it.HasNext());
+
+    printf("  [OK] testAVLIteratorReverseOrder\n");
+}
+
 void testAVLTreeAll() {
     printf("=== Тесты AVLTree ===\n");
     testAVLEmpty();
@@ -312,5 +363,8 @@ void testAVLTreeAll() {
     testAVLHeight();
     testAVLSortedInput();
     testAVLRemoveRebalance();
+    testAVLIterator();
+    testAVLIteratorEmpty();
+    testAVLIteratorReverseOrder();
     printf("=== Все тесты пройдены! ===\n\n");
 }
