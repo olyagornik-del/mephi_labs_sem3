@@ -26,6 +26,9 @@ private:
     Node *root;
     int count;
     Compare cmp; // объект-функтор: cmp(a, b) == true, если a "меньше" b
+
+    // пустое дерево с тем же компаратором для результатов Map и Where
+    explicit AVLTree(const Compare &compare): root(nullptr), count(0), cmp(compare) {}
 // функтор всм можно вызвать скобками
     // высота с учётом пустого места: у nullptr высота 0
     
@@ -233,6 +236,37 @@ public:
     // после изменения дерева создаём новый итератор: старый путь может устареть
     Iterator GetIterator() const {
         return Iterator(root);
+    }
+
+    AVLTree Map(T (*f)(const T &)) const {
+        if (f == nullptr)
+            throw InvalidArgument("f");
+        AVLTree result(cmp);
+        // преобразование может поменять порядок, поэтому вставляем значения заново
+        for (auto it = GetIterator(); it.HasNext(); it.Next())
+            result.Insert(f(it.Current())); // совпавшие результаты — AlreadyExists
+        return result;
+    }
+
+    AVLTree Where(bool (*f)(const T &)) const {
+        if (f == nullptr)
+            throw InvalidArgument("f");
+        AVLTree result(cmp);
+        for (auto it = GetIterator(); it.HasNext(); it.Next()) {
+            if (f(it.Current()))
+                result.Insert(it.Current());
+        }
+        return result;
+    }
+
+    T Reduce(T (*f)(const T &, const T &), const T &start) const {
+        if (f == nullptr)
+            throw InvalidArgument("f");
+        T result = start;
+        // сначала накопленный итог, затем очередной элемент обхода ЛКП
+        for (auto it = GetIterator(); it.HasNext(); it.Next())
+            result = f(result, it.Current());
+        return result;
     }
 
     //конструктор по умолчанию — пустое дерево

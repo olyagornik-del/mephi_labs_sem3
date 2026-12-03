@@ -347,6 +347,98 @@ void testAVLIteratorReverseOrder() {
     printf("  [OK] testAVLIteratorReverseOrder\n");
 }
 
+void testAVLMap() {
+    AVLTree<int> Tree;
+    Tree.Insert(10);
+    Tree.Insert(20);
+    Tree.Insert(30);
+
+    // смена знака меняет порядок: результат должен выдать -30 первым
+    auto Mapped = Tree.Map([](const int &x) { return -x; });
+    auto it = Mapped.GetIterator();
+    int expected[] = {-30, -20, -10};
+    for (int item : expected) {
+        assert(it.HasNext());
+        assert(it.Current() == item);
+        it.Next();
+    }
+    assert(!it.HasNext());
+    assert(Mapped.GetHeight() == 2);
+    assert(Tree.GetCount() == 3 && Tree.Contains(10) && Tree.Contains(20) && Tree.Contains(30));
+
+    printf("  [OK] testAVLMap\n");
+}
+
+void testAVLMapDuplicate() {
+    AVLTree<int> Tree;
+    Tree.Insert(-5);
+    Tree.Insert(5);
+
+    // модуль превращает оба элемента в 5, исходное дерево должно сохраниться
+    bool threw = false;
+    try { Tree.Map([](const int &x) { return x < 0 ? -x : x; }); }
+    catch (const AlreadyExists&) { threw = true; }
+    assert(threw);
+    assert(Tree.GetCount() == 2 && Tree.Contains(-5) && Tree.Contains(5));
+
+    printf("  [OK] testAVLMapDuplicate\n");
+}
+
+void testAVLWhere() {
+    AVLTree<int, std::greater<int>> Tree;
+    Tree.Insert(10);
+    Tree.Insert(20);
+    Tree.Insert(30);
+
+    // фильтрация сохраняет обратный порядок исходного дерева
+    auto Filtered = Tree.Where([](const int &x) { return x > 15; });
+    auto it = Filtered.GetIterator();
+    assert(it.Current() == 30);
+    it.Next();
+    assert(it.Current() == 20);
+    it.Next();
+    assert(!it.HasNext());
+    assert(Tree.GetCount() == 3 && Tree.Contains(10));
+
+    auto Empty = Tree.Where([](const int &x) { return x > 100; });
+    assert(Empty.IsEmpty());
+
+    printf("  [OK] testAVLWhere\n");
+}
+
+void testAVLReduce() {
+    AVLTree<int> Tree;
+    Tree.Insert(2);
+    Tree.Insert(3);
+    Tree.Insert(1);
+
+    // сумма проверяет начальное значение, сборка числа проверяет порядок ЛКП
+    assert(Tree.Reduce([](const int &sum, const int &x) { return sum + x; }, 10) == 16);
+    assert(Tree.Reduce([](const int &number, const int &x) { return number * 10 + x; }, 0) == 123);
+    assert(Tree.GetCount() == 3 && Tree.Contains(1) && Tree.Contains(2) && Tree.Contains(3));
+
+    printf("  [OK] testAVLReduce\n");
+}
+
+void testAVLEmptyOperations() {
+    AVLTree<int> Empty;
+    // при пустом обходе ни одна переданная функция не должна вызываться
+    assert(Empty.Map([](const int &x) { assert(false); return x; }).IsEmpty());
+    assert(Empty.Where([](const int &) { assert(false); return true; }).IsEmpty());
+    assert(Empty.Reduce([](const int &sum, const int &) { assert(false); return sum; }, 7) == 7);
+
+    // пустой указатель на функцию — ошибочный аргумент во всех трёх методах
+    bool map_threw = false;
+    bool where_threw = false;
+    bool reduce_threw = false;
+    try { Empty.Map(nullptr); } catch (const InvalidArgument&) { map_threw = true; }
+    try { Empty.Where(nullptr); } catch (const InvalidArgument&) { where_threw = true; }
+    try { Empty.Reduce(nullptr, 7); } catch (const InvalidArgument&) { reduce_threw = true; }
+    assert(map_threw && where_threw && reduce_threw);
+
+    printf("  [OK] testAVLEmptyOperations\n");
+}
+
 void testAVLTreeAll() {
     printf("=== Тесты AVLTree ===\n");
     testAVLEmpty();
@@ -366,5 +458,10 @@ void testAVLTreeAll() {
     testAVLIterator();
     testAVLIteratorEmpty();
     testAVLIteratorReverseOrder();
+    testAVLMap();
+    testAVLMapDuplicate();
+    testAVLWhere();
+    testAVLReduce();
+    testAVLEmptyOperations();
     printf("=== Все тесты пройдены! ===\n\n");
 }
