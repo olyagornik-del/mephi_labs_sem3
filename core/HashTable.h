@@ -13,6 +13,8 @@
 // Hash — как получить хеш-код (по умолчанию std::hash), Equal — как проверить равенство (==)
 //   HashTable<int> t;
 //   HashTable<Coord, CoordHash> t2;   — свой хеш для своего типа
+enum class BucketSizing { Doubling, Prime };
+
 template <class T, class Hash = std::hash<T>, class Equal = std::equal_to<T>>
 class HashTable {
 private:
@@ -22,6 +24,27 @@ private:
     int count;
     Hash hash;   // объект-функтор: hash(x) — хеш-код x
     Equal equal; // объект-функтор: equal(a, b) == true, если a и b равны
+
+    BucketSizing sizing;
+
+    static bool IsPrime(int number) {
+        for (int divisor = 2; divisor <= number / divisor; divisor++) {
+            if (number % divisor == 0)
+                return false;
+        }
+        return number >= 2;
+    }
+
+    int ChooseBucketCount(int target) const {
+        if (target <= MIN_BUCKETS)
+            return MIN_BUCKETS;
+        // target уже рассчитан удвоением или делением пополам
+        if (sizing == BucketSizing::Prime) {
+            while (!IsPrime(target))
+                target++;
+        }
+        return target;
+    }
 
     // в какую корзину попадает элемент
     int BucketIndex(const T &item) const {
@@ -54,7 +77,8 @@ private:
 
 public:
     //конструктор по умолчанию — 8 пустых корзин
-    HashTable(): buckets(MIN_BUCKETS), count(0) {}
+    explicit HashTable(BucketSizing sizing = BucketSizing::Doubling):
+        buckets(MIN_BUCKETS), count(0), sizing(sizing) {}
     // копирование, присваивание и удаление писать не нужно:
     // их делают DynamicArray и LinkedList (у обоих есть копирование и деструктор)
 
@@ -66,7 +90,7 @@ public:
         count++;
         // в среднем больше 1 элемента на корзину — корзин вдвое больше
         if (count > buckets.GetSize())
-            Rebuild(buckets.GetSize() * 2);
+            Rebuild(ChooseBucketCount(buckets.GetSize() * 2));
     }
 
     bool Contains(const T &item) const {
@@ -97,8 +121,8 @@ public:
         count--;
         // меньше 1/4 элемента на корзину — корзин вдвое меньше.
         // порог 1/4, а не 1/2: иначе сразу после расширения одно удаление сжимало бы таблицу обратно
-        if (count < buckets.GetSize() / 4 && buckets.GetSize() > MIN_BUCKETS)
-            Rebuild(buckets.GetSize() / 2);
+        if (4LL * count < buckets.GetSize() && buckets.GetSize() > MIN_BUCKETS)
+            Rebuild(ChooseBucketCount(buckets.GetSize() / 2));
     }
 
     int GetCount() const {

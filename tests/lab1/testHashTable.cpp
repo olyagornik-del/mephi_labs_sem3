@@ -185,6 +185,28 @@ void testHashTableVisitBucket() {
     printf("  [OK] testHashTableVisitBucket\n");
 }
 
+void testHashTablePrimeSizing() {
+    HashTable<int> Table(BucketSizing::Prime);
+    for (int item = 0; item < 18; item++) {
+        Table.Insert(item);
+        // девятая запись вызывает рост до ближайшего простого после 16
+        if (item == 8)
+            assert(Table.GetBucketCount() == 17);
+    }
+    assert(Table.GetBucketCount() == 37);
+    for (int item = 0; item < 9; item++)
+        Table.Remove(item);
+    // девять меньше четверти от 37, половина 37 округляется до 19
+    assert(Table.GetBucketCount() == 19);
+    for (int item = 9; item < 14; item++)
+        Table.Remove(item);
+    assert(Table.GetBucketCount() == 11);
+    for (int item = 14; item < 18; item++)
+        assert(Table.Contains(item));
+
+    printf("  [OK] testHashTablePrimeSizing\n");
+}
+
 void testHashTableAll() {
     printf("=== Тесты HashTable ===\n");
     testHashTableEmpty();
@@ -196,5 +218,6 @@ void testHashTableAll() {
     testHashTableCopy();
     testHashTableStress();
     testHashTableVisitBucket();
+    testHashTablePrimeSizing();
     printf("=== Все тесты пройдены! ===\n\n");
 }

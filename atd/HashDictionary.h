@@ -16,6 +16,8 @@ private:
     // поиск по ключу идёт через запись-заглушку SearchEntry (зачем она — см. KeyAndValue.h)
 
 public:
+    explicit HashDictionary(BucketSizing sizing = BucketSizing::Doubling): table(sizing) {}
+
     void Add(const K &key, const V &value) override {
         table.Insert(KeyAndValue<K, V>{key, value}); // дубликат ключа — AlreadyExists из таблицы
     }

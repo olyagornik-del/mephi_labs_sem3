@@ -45,3 +45,16 @@ if(wxWidgets_FOUND)
 else()
     message(STATUS "wxWidgets не найдена. Для цели lab1 установите wxWidgets и перезагрузите CMake.")
 endif()
+
+# ЛР-1: замеры отдельно от окна и тестовой цели с санитайзерами
+add_executable(lab1_bench bench/lab1/main.cpp)
+
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    # запускаемая цель для Run в CLion
+    add_executable(lab1_bench_plot bench/lab1/main.cpp)
+    target_compile_definitions(lab1_bench_plot PRIVATE
+            LAB1_PLOT_PYTHON="${Python3_EXECUTABLE}"
+            LAB1_PLOT_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/scripts/plot_lab1.py"
+            LAB1_RESULTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/results/lab1")
+endif()
