@@ -28,6 +28,18 @@ add_executable(lab1_tests
 target_compile_options(lab1_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab1_tests PRIVATE -fsanitize=address,undefined)
 
+# ЛР-2: доска и проверки для обоих словарей
+add_executable(lab2_tests
+        tests/lab2/test.cpp
+        tests/lab2/testBoard.cpp
+        game/Coord.h
+        game/Symbol.h
+        game/Board.h
+        game/Board.cpp
+)
+target_compile_options(lab2_tests PRIVATE -fsanitize=address,undefined -g -O1)
+target_link_options(lab2_tests PRIVATE -fsanitize=address,undefined)
+
 # ЛР-1: окно словаря. Тесты структур можно собрать и без wxWidgets.
 find_package(wxWidgets QUIET COMPONENTS core base)
 if(wxWidgets_FOUND)

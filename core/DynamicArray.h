@@ -1,8 +1,10 @@
 #ifndef LAB2_DYNAMICARRAY_H
 #define LAB2_DYNAMICARRAY_H
 
-#include <utility> // std::swap
-#include "../my_except.h"
+#include <limits> // std::numeric_limits для безопасного удвоения вместимости
+#include <memory> // std::make_unique держит новый массив до конца копирования
+#include <utility> // std::swap для обмена массивами при присваивании
+#include "../my_except.h" // ошибки размера массива и индекса
 
 template <class T>
 
@@ -92,19 +94,24 @@ public:
     }
     // изменение размера
     void Resize(int new_size) {
-        if (new_size>capacity) {
-            capacity = (new_size > capacity * 2) ? new_size : capacity * 2;
-            T* new_data = new T [capacity]{};
-            for (int i=0; i<size; i++) {
+        if (new_size > capacity) {
+            int new_capacity = new_size;
+            // удваиваем вместимость для запаса, если результат помещается в int
+            // берём запрошенный размер, если удвоения недостаточно или оно вызовет переполнение
+            if (capacity <= std::numeric_limits<int>::max() / 2 && capacity * 2 > new_size)
+                new_capacity = capacity * 2;
+
+            auto new_data = std::make_unique<T[]>(new_capacity);
+            for (int i = 0; i < size; i++)
                 new_data[i] = data[i];
-            }
+
+            // обновляем массив и вместимость после выделения и копирования
+            // при сбое старый массив остаётся пригодным для работы
             delete[] data;
-            data = new_data;
-            size = new_size;
+            data = new_data.release();
+            capacity = new_capacity;
         }
-        else {
-            size = new_size;
-        }
+        size = new_size;
     }
 
     //удаляем элемент по индексу
