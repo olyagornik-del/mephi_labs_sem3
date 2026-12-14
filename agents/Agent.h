@@ -15,6 +15,15 @@ struct SearchResult {
 };
 
 class Agent {
+protected:
+    // возвращает оценку победы или позиции на заданной глубине
+    // пустой результат означает, что поиск продолжается
+    static std::optional<std::int64_t> GetLeafScore(const Board &board, Symbol player,
+                                                    int remaining_depth);
+
+    // снимает пробные ходы, оставшиеся на доске при исключении
+    static void RestoreBoard(Board &board, int initial_count);
+
 public:
     // оценивает ходы и возвращает лучший, сохраняя исходную позицию
     virtual SearchResult ChooseMove(Board &board) const = 0;

@@ -38,10 +38,13 @@ add_executable(lab2_tests
         tests/lab2/testHeuristic.cpp
         tests/lab2/testAgents.cpp
         agents/Agent.h
+        agents/Agent.cpp
         agents/Heuristic.h
         agents/Heuristic.cpp
         agents/MinimaxAgent.h
         agents/MinimaxAgent.cpp
+        agents/AlphaBetaAgent.h
+        agents/AlphaBetaAgent.cpp
         game/Coord.h
         game/Symbol.h
         game/Board.h

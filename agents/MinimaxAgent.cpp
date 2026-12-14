@@ -1,9 +1,7 @@
 #include "MinimaxAgent.h" // объявление Минимакса
 
-#include <limits> // запас для оценки победы и поправки на глубину
-#include "Heuristic.h" // оценка позиции на предельной глубине
+#include "Heuristic.h" // оценка позиции без кандидатов на ход
 #include "../game/MoveCandidates.h" // кандидаты в порядке перебора
-#include "../game/Rules.h" // проверка победы после пробного хода
 #include "../my_except.h" // ошибка при некорректном символе или глубине
 
 MinimaxAgent::MinimaxAgent(Symbol player, int depth) : player(player), depth(depth) {
@@ -18,33 +16,15 @@ SearchResult MinimaxAgent::ChooseMove(Board &board) const {
     try {
         return Search(board, player, depth);
     } catch (...) {
-        // при исключении в рекурсии на доске могли остаться пробные фигуры
-        while (board.GetCount() > initial_count) {
-            const int count = board.GetCount();
-            try {
-                board.Undo();
-            } catch (...) {
-                // хеш-словарь мог удалить фигуру до ошибки при сжатии
-                if (board.GetCount() == count)
-                    throw;
-            }
-        }
+        RestoreBoard(board, initial_count);
         throw;
     }
 }
 
 SearchResult MinimaxAgent::Search(Board &board, Symbol turn, int remaining_depth) const {
-    const Symbol winner = GetWinner(board);
-    if (winner != Symbol::None) {
-        // победа ценится выше любой суммы весов на доске
-        constexpr auto win_score = std::numeric_limits<std::int64_t>::max() / 2;
-        const auto score = win_score + remaining_depth;
-        if (winner == player)
-            return {.score = score};
-        return {.score = -score};
-    }
-    if (remaining_depth == 0)
-        return {.score = EvaluatePosition(board, player)};
+    const auto leaf_score = GetLeafScore(board, player, remaining_depth);
+    if (leaf_score)
+        return {.score = *leaf_score};
 
     const auto moves = GetOrderedMoveCandidates(board);
     if (moves.empty())
