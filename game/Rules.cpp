@@ -18,14 +18,12 @@ static Symbol FindWinningSymbol(const Board &board, const Coord &coord) {
     if (symbol == Symbol::None)
         return Symbol::None;
 
-    constexpr int win_length = 5;
-    constexpr Coord directions[] = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
-    for (const Coord &step : directions) { //step — это ссылка на текущий элемент массива directions
+    for (const Coord &step : LINE_DIRECTIONS) { // step ссылается на текущее направление
         // центральная фигура уже есть, соседей считаем по обе стороны от неё
-        int length = 1 + CountInDirection(board, coord, step, symbol, win_length - 1);
+        int length = 1 + CountInDirection(board, coord, step, symbol, WIN_LENGTH - 1);
         const Coord opposite{-step.x, -step.y};
-        length += CountInDirection(board, coord, opposite, symbol, win_length - length);
-        if (length == win_length)
+        length += CountInDirection(board, coord, opposite, symbol, WIN_LENGTH - length);
+        if (length == WIN_LENGTH)
             return symbol;
     }
     return Symbol::None;

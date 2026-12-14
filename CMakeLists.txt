@@ -35,6 +35,9 @@ add_executable(lab2_tests
         tests/lab2/testRules.cpp
         tests/lab2/testMoveCandidates.cpp
         tests/lab2/testPositions.cpp
+        tests/lab2/testHeuristic.cpp
+        agents/Heuristic.h
+        agents/Heuristic.cpp
         game/Coord.h
         game/Symbol.h
         game/Board.h
