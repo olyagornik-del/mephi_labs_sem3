@@ -1,7 +1,9 @@
 #include "BoardView.h" // объявление поля и его обработчиков
 
+#include <algorithm> // выбирает ширину карточки по длине текста
 #include <utility> // std::move передаёт обработчик клика виджету
 #include <wx/dcbuffer.h> // буферизованная отрисовка поля без мерцания
+#include <wx/font.h> // размеры и начертание текста результата
 
 namespace {
 struct Grid {
@@ -45,9 +47,10 @@ BoardView::BoardView(wxWindow *parent, std::function<void(const Coord &)> on_cel
     });
 }
 
-void BoardView::ShowPosition(const Board &position, std::optional<Coord> suggested_move) {
+void BoardView::ShowPosition(const Board &position, std::optional<Coord> suggested_move, Symbol winner) {
     board = &position;
     hint = suggested_move;
+    game_winner = winner;
     Refresh();
 }
 
@@ -120,4 +123,40 @@ void BoardView::OnPaint(wxPaintEvent &) {
     dc.SetPen(wxPen(wxColour(137, 151, 171)));
     dc.SetBrush(*wxTRANSPARENT_BRUSH);
     dc.DrawRectangle(grid.center_cell.x, grid.center_cell.y, step + 1, step + 1);
+
+    if (game_winner != Symbol::None)
+        DrawGameResult(dc, grid.size);
+}
+
+void BoardView::DrawGameResult(wxDC &dc, const wxSize &size) const {
+    const bool player_won = game_winner == Symbol::X;
+    const auto title = wxString::FromUTF8(player_won ? "поздравляем" : "ничего страшного ;^(");
+    const auto subtitle = wxString::FromUTF8(player_won
+        ? "вы доказали что вы не лох\nи обыграли алгоритм"
+        : "в след раз обязательно получиться,\nне переживайте");
+
+    const wxFont title_font(wxFontInfo(20).Family(wxFONTFAMILY_SWISS).Bold());
+    const wxFont subtitle_font(wxFontInfo(12).Family(wxFONTFAMILY_SWISS));
+    dc.SetFont(title_font);
+    const auto title_size = dc.GetTextExtent(title);
+    dc.SetFont(subtitle_font);
+    const auto subtitle_size = dc.GetMultiLineTextExtent(subtitle);
+
+    const int padding = FromDIP(20);
+    const int gap = FromDIP(8);
+    const int width = std::max(title_size.x, subtitle_size.x) + 2 * padding;
+    const int height = title_size.y + gap + subtitle_size.y + 2 * padding;
+    const wxRect card((size.x - width) / 2, (size.y - height) / 2, width, height);
+    dc.SetPen(wxPen(wxColour(209, 217, 226)));
+    dc.SetBrush(*wxWHITE_BRUSH);
+    dc.DrawRoundedRectangle(card, FromDIP(12));
+
+    dc.SetFont(title_font);
+    dc.SetTextForeground(player_won ? wxColour(23, 100, 72) : wxColour(122, 64, 49));
+    dc.DrawLabel(title, wxRect(card.x, card.y + padding, width, title_size.y), wxALIGN_CENTER);
+
+    dc.SetFont(subtitle_font);
+    dc.SetTextForeground(wxColour(52, 65, 85));
+    const int subtitle_y = card.y + padding + title_size.y + gap;
+    dc.DrawLabel(subtitle, wxRect(card.x, subtitle_y, width, subtitle_size.y), wxALIGN_CENTER);
 }

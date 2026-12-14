@@ -21,17 +21,15 @@ Lab1Frame::Lab1Frame():
     auto *menu_bar = new wxMenuBar();
     menu_bar->Append(menu, wxString::FromUTF8("ЛР-2"));
     SetMenuBar(menu_bar);
-    Bind(wxEVT_MENU, [this](wxCommandEvent &) {
-        if (!gomoku_frame)
-            gomoku_frame = new Lab2Frame();
-        gomoku_frame->Show();
-        gomoku_frame->Restore();
-        gomoku_frame->Raise();
-    }, gomoku_item->GetId());
+    Bind(wxEVT_MENU, &Lab1Frame::OpenGomoku, this, gomoku_item->GetId());
 
     auto *panel = new wxPanel(this);
     auto *content = new wxBoxSizer(wxHORIZONTAL);
     auto *layout = new wxBoxSizer(wxVERTICAL);
+    auto *gomoku_button = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Открыть ЛР-2 — Гомоку"));
+    layout->Add(gomoku_button, 0, wxLEFT | wxRIGHT | wxTOP, 16);
+    gomoku_button->Bind(wxEVT_BUTTON, &Lab1Frame::OpenGomoku, this);
+
     auto *fields = new wxFlexGridSizer(2, 8, 12);
     fields->AddGrowableCol(1); // при расширении окна растут поля, подписи остаются слева
 
@@ -92,6 +90,14 @@ Lab1Frame::Lab1Frame():
     SetSizerAndFit(frame_layout);
     Centre();
     key_input->SetFocus();
+}
+
+void Lab1Frame::OpenGomoku(wxCommandEvent &) {
+    if (!gomoku_frame)
+        gomoku_frame = new Lab2Frame();
+    gomoku_frame->Show();
+    gomoku_frame->Restore();
+    gomoku_frame->Raise();
 }
 
 Lab1Frame::Dictionary& Lab1Frame::GetActiveDictionary() {

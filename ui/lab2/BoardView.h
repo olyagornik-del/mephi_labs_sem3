@@ -6,22 +6,27 @@
 #include <wx/panel.h> // панель для отрисовки и обработки мыши
 #include "../../game/Board.h" // читает клетки и последний ход
 
+class wxDC;
+
 class BoardView : public wxPanel {
 private:
     const Board *board{};
     Coord center{};
     std::optional<Coord> hint;
+    Symbol game_winner{Symbol::None};
     std::function<void(const Coord &)> on_cell_click;
 
     void OnPaint(wxPaintEvent &event);
     void OnClick(wxMouseEvent &event);
+    // рисует итог партии внутри поля
+    void DrawGameResult(wxDC &dc, const wxSize &size) const;
 
 public:
     // создаёт поле и передаёт координату нажатой клетки обработчику
     BoardView(wxWindow *parent, std::function<void(const Coord &)> on_cell_click);
 
-    // показывает текущую доску и при наличии подсвечивает рекомендованный ход
-    void ShowPosition(const Board &position, std::optional<Coord> suggested_move);
+    // показывает доску, подсказку и итог завершённой партии с компьютером
+    void ShowPosition(const Board &position, std::optional<Coord> suggested_move, Symbol winner);
 
     // перемещает видимый участок к указанной клетке
     void CenterOn(const Coord &coord);

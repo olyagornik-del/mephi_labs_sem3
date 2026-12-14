@@ -223,11 +223,13 @@ void Lab2Frame::UpdatePosition() {
         turn_text->SetLabel(wxString::FromUTF8("Победили крестики (X)"));
     else if (winner == Symbol::O)
         turn_text->SetLabel(wxString::FromUTF8("Победили нолики (O)"));
-    else if (turn == Symbol::X)
-        turn_text->SetLabel(wxString::FromUTF8("Ход X"));
+    else if (analysis_mode->GetValue())
+        turn_text->SetLabel(wxString::FromUTF8(turn == Symbol::X
+            ? "Анализ · следующий ход X" : "Анализ · следующий ход O"));
     else
-        turn_text->SetLabel(wxString::FromUTF8("Ход O"));
-    board_view->ShowPosition(*board, hint);
+        turn_text->SetLabel(wxString::FromUTF8(turn == Symbol::X
+            ? "Ваш ход — крестик (X)" : "Ход компьютера — нолик (O)"));
+    board_view->ShowPosition(*board, hint, analysis_mode->GetValue() ? Symbol::None : winner);
 }
 
 void Lab2Frame::ClearResults() {
@@ -288,7 +290,7 @@ void Lab2Frame::OnChooseSample(wxCommandEvent &) {
     for (const Position &sample : samples)
         choices.Add(wxString::FromUTF8(sample.id.data(), sample.id.size()));
 
-    wxSingleChoiceDialog dialog(this, wxString::FromUTF8("Выберите готовую позицию."),
+    wxSingleChoiceDialog dialog(this, wxString::FromUTF8("В этих позициях уже сыграны ходы. Выберите пример для анализа."),
                                 wxString::FromUTF8("Примеры позиций"), choices);
     if (dialog.ShowModal() != wxID_OK)
         return;
@@ -396,14 +398,12 @@ void Lab2Frame::OnSearchReady(wxTimerEvent &) {
             alpha_beta_text->ChangeValue(FormatResult(*results.alpha_beta));
         if (search_action != SearchAction::Compare) {
             const auto &search = results.minimax ? *results.minimax : *results.alpha_beta;
-            if (search.result.move && search_action == SearchAction::Play) {
-                board->Place(*search.result.move, Symbol::O);
-                CenterField(*search.result.move);
-            } else if (search.result.move) {
-                hint = search.result.move;
-                CenterField(*hint);
-            } else {
+            if (!search.result.move) {
                 SetStatusText(wxString::FromUTF8("Поиск не нашёл доступного хода."));
+            } else if (search_action == SearchAction::Play) {
+                board->Place(*search.result.move, Symbol::O);
+            } else {
+                hint = search.result.move;
             }
         }
     } catch (const std::exception &error) {
