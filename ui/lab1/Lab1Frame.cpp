@@ -1,10 +1,12 @@
 #include "Lab1Frame.h" // объявление главного окна
 #include "HashView.h" // схема корзин и цепочек
 #include "TreeView.h" // схема узлов AVL-дерева
+#include "../lab2/Lab2Frame.h" // отдельное окно игры гомоку
 
 #include <limits> // границы целочисленного ключа
 #include <wx/button.h> // кнопки операций
 #include <wx/choice.h> // выбор хранилища
+#include <wx/menu.h> // пункт для перехода к ЛР-2
 #include <wx/panel.h> // панель, которая владеет элементами окна
 #include <wx/simplebook.h> // переключает схемы в одной области
 #include <wx/sizer.h> // размещает элементы в окне
@@ -14,6 +16,19 @@
 
 Lab1Frame::Lab1Frame():
     wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("ЛР-1 — Словари")) {
+    auto *menu = new wxMenu();
+    auto *gomoku_item = menu->Append(wxID_ANY, wxString::FromUTF8("Гомоку (ЛР-2)"));
+    auto *menu_bar = new wxMenuBar();
+    menu_bar->Append(menu, wxString::FromUTF8("ЛР-2"));
+    SetMenuBar(menu_bar);
+    Bind(wxEVT_MENU, [this](wxCommandEvent &) {
+        if (!gomoku_frame)
+            gomoku_frame = new Lab2Frame();
+        gomoku_frame->Show();
+        gomoku_frame->Restore();
+        gomoku_frame->Raise();
+    }, gomoku_item->GetId());
+
     auto *panel = new wxPanel(this);
     auto *content = new wxBoxSizer(wxHORIZONTAL);
     auto *layout = new wxBoxSizer(wxVERTICAL);

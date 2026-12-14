@@ -4,7 +4,8 @@
 #include "../game/MoveCandidates.h" // кандидаты в порядке перебора
 #include "../my_except.h" // ошибка при некорректном символе или глубине
 
-MinimaxAgent::MinimaxAgent(Symbol player, int depth) : player(player), depth(depth) {
+MinimaxAgent::MinimaxAgent(Symbol player, int depth, std::optional<std::chrono::milliseconds> time_limit):
+    Agent(time_limit), player(player), depth(depth) {
     if (player != Symbol::X && player != Symbol::O)
         throw InvalidArgument("символ игрока");
     if (depth < 1)
@@ -14,14 +15,19 @@ MinimaxAgent::MinimaxAgent(Symbol player, int depth) : player(player), depth(dep
 SearchResult MinimaxAgent::ChooseMove(Board &board) const {
     const int initial_count = board.GetCount();
     try {
-        return Search(board, player, depth);
+        const auto deadline = StartDeadline();
+        const auto result = Search(board, player, depth, deadline);
+        CheckDeadline(deadline);
+        return result;
     } catch (...) {
         RestoreBoard(board, initial_count);
         throw;
     }
 }
 
-SearchResult MinimaxAgent::Search(Board &board, Symbol turn, int remaining_depth) const {
+SearchResult MinimaxAgent::Search(Board &board, Symbol turn, int remaining_depth,
+                                  const Deadline &deadline) const {
+    CheckDeadline(deadline);
     const auto leaf_score = GetLeafScore(board, player, remaining_depth);
     if (leaf_score)
         return {.score = *leaf_score};
@@ -38,7 +44,7 @@ SearchResult MinimaxAgent::Search(Board &board, Symbol turn, int remaining_depth
     SearchResult best;
     for (const Coord &move : moves) {
         board.Place(move, turn);
-        const auto child = Search(board, next_turn, remaining_depth - 1);
+        const auto child = Search(board, next_turn, remaining_depth - 1, deadline);
         board.Undo();
 
         best.visited_nodes += 1 + child.visited_nodes;

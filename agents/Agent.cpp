@@ -4,6 +4,23 @@
 #include "Heuristic.h" // оценка позиции на предельной глубине
 #include "../game/Rules.h" // проверка победы после пробного хода
 
+const char *SearchTimeout::what() const noexcept {
+    return "истёк лимит времени поиска";
+}
+
+Agent::Agent(std::optional<std::chrono::milliseconds> time_limit): time_limit(time_limit) {}
+
+Agent::Deadline Agent::StartDeadline() const {
+    if (time_limit)
+        return Clock::now() + *time_limit;
+    return std::nullopt;
+}
+
+void Agent::CheckDeadline(const Deadline &deadline) {
+    if (deadline && Clock::now() >= *deadline)
+        throw SearchTimeout();
+}
+
 std::optional<std::int64_t> Agent::GetLeafScore(const Board &board, Symbol player,
                                                int remaining_depth) {
     const Symbol winner = GetWinner(board);

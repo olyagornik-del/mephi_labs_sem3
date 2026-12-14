@@ -4,6 +4,7 @@
 #include <optional> // при удалении и переключении подсвечивать нечего
 #include <string> // значения хранятся как std::string
 #include <wx/frame.h> // wxFrame — главное окно
+#include <wx/weakref.h> // ссылка на окно игры очищается, когда окно закрыто
 #include "../../atd/HashDictionary.h" // словарь с корзинами
 #include "../../atd/TreeDictionary.h" // словарь на AVL-дереве
 
@@ -31,6 +32,7 @@ private:
     TreeView *tree_view;
     HashView *hash_view;
     wxSimplebook *views;
+    wxWeakRef<wxFrame> gomoku_frame;
 
     Dictionary& GetActiveDictionary();
     int ReadKey() const;

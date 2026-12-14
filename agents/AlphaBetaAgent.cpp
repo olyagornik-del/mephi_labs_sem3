@@ -6,7 +6,8 @@
 #include "../game/MoveCandidates.h" // тот же порядок ходов, что у Минимакса
 #include "../my_except.h" // ошибка при некорректном символе или глубине
 
-AlphaBetaAgent::AlphaBetaAgent(Symbol player, int depth) : player(player), depth(depth) {
+AlphaBetaAgent::AlphaBetaAgent(Symbol player, int depth, std::optional<std::chrono::milliseconds> time_limit):
+    Agent(time_limit), player(player), depth(depth) {
     if (player != Symbol::X && player != Symbol::O)
         throw InvalidArgument("символ игрока");
     if (depth < 1)
@@ -16,9 +17,12 @@ AlphaBetaAgent::AlphaBetaAgent(Symbol player, int depth) : player(player), depth
 SearchResult AlphaBetaAgent::ChooseMove(Board &board) const {
     const int initial_count = board.GetCount();
     try {
-        return Search(board, player, depth,
-                      std::numeric_limits<std::int64_t>::min(),
-                      std::numeric_limits<std::int64_t>::max());
+        const auto deadline = StartDeadline();
+        const auto result = Search(board, player, depth,
+                                   std::numeric_limits<std::int64_t>::min(),
+                                   std::numeric_limits<std::int64_t>::max(), deadline);
+        CheckDeadline(deadline);
+        return result;
     } catch (...) {
         RestoreBoard(board, initial_count);
         throw;
@@ -26,7 +30,8 @@ SearchResult AlphaBetaAgent::ChooseMove(Board &board) const {
 }
 
 SearchResult AlphaBetaAgent::Search(Board &board, Symbol turn, int remaining_depth,
-                                    std::int64_t alpha, std::int64_t beta) const {
+                                    std::int64_t alpha, std::int64_t beta, const Deadline &deadline) const {
+    CheckDeadline(deadline);
     const auto leaf_score = GetLeafScore(board, player, remaining_depth);
     if (leaf_score)
         return {.score = *leaf_score};
@@ -43,7 +48,7 @@ SearchResult AlphaBetaAgent::Search(Board &board, Symbol turn, int remaining_dep
     SearchResult best;
     for (const Coord &move : moves) {
         board.Place(move, turn);
-        const auto child = Search(board, next_turn, remaining_depth - 1, alpha, beta);
+        const auto child = Search(board, next_turn, remaining_depth - 1, alpha, beta, deadline);
         board.Undo();
 
         best.visited_nodes += 1 + child.visited_nodes;

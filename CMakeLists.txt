@@ -28,15 +28,8 @@ add_executable(lab1_tests
 target_compile_options(lab1_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab1_tests PRIVATE -fsanitize=address,undefined)
 
-# ЛР-2: игровая логика и проверки для обоих словарей
-add_executable(lab2_tests
-        tests/lab2/test.cpp
-        tests/lab2/testBoard.cpp
-        tests/lab2/testRules.cpp
-        tests/lab2/testMoveCandidates.cpp
-        tests/lab2/testPositions.cpp
-        tests/lab2/testHeuristic.cpp
-        tests/lab2/testAgents.cpp
+# ЛР-2: общие исходники игрового окна, тестов и замеров
+set(LAB2_LOGIC_SOURCES
         agents/Agent.h
         agents/Agent.cpp
         agents/Heuristic.h
@@ -55,14 +48,29 @@ add_executable(lab2_tests
         game/MoveCandidates.cpp
         game/Positions.h
         game/Positions.cpp
+        metrics/SearchMetrics.h
+        metrics/SearchMetrics.cpp
+)
+
+# ЛР-2: проверки игровой логики на обоих словарях
+add_executable(lab2_tests
+        tests/lab2/test.cpp
+        tests/lab2/testBoard.cpp
+        tests/lab2/testRules.cpp
+        tests/lab2/testMoveCandidates.cpp
+        tests/lab2/testPositions.cpp
+        tests/lab2/testHeuristic.cpp
+        tests/lab2/testAgents.cpp
+        ${LAB2_LOGIC_SOURCES}
 )
 target_compile_options(lab2_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab2_tests PRIVATE -fsanitize=address,undefined)
 
-# ЛР-1: окно словаря. Тесты структур можно собрать и без wxWidgets.
+# Окна ЛР-1 и ЛР-2. Тесты можно собрать без wxWidgets.
 find_package(wxWidgets QUIET COMPONENTS core base)
 if(wxWidgets_FOUND)
-    add_executable(lab1 MACOSX_BUNDLE
+    find_package(Threads REQUIRED)
+    add_executable(lab MACOSX_BUNDLE
             ui/lab1/Lab1App.cpp
             ui/lab1/Lab1Frame.cpp
             ui/lab1/Lab1Frame.h
@@ -71,14 +79,23 @@ if(wxWidgets_FOUND)
             ui/lab1/HashView.cpp
             ui/lab1/HashView.h
             ui/lab1/DictionaryCard.h
+            ui/lab2/Lab2Frame.cpp
+            ui/lab2/Lab2Frame.h
+            ui/lab2/BoardView.cpp
+            ui/lab2/BoardView.h
+            ${LAB2_LOGIC_SOURCES}
     )
-    target_link_libraries(lab1 PRIVATE wxWidgets::wxWidgets)
+    target_link_libraries(lab PRIVATE wxWidgets::wxWidgets Threads::Threads)
 else()
-    message(STATUS "wxWidgets не найдена. Для цели lab1 установите wxWidgets и перезагрузите CMake.")
+    message(STATUS "wxWidgets не найдена. Для цели lab установите wxWidgets и перезагрузите CMake.")
 endif()
 
 # ЛР-1: замеры отдельно от окна и тестовой цели с санитайзерами
 add_executable(lab1_bench bench/lab1/main.cpp)
+
+# ЛР-2: пакетные замеры игрового поиска без wxWidgets и санитайзеров
+add_executable(lab2_bench bench/lab2/main.cpp ${LAB2_LOGIC_SOURCES})
+target_compile_definitions(lab2_bench PRIVATE LAB2_RESULTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/results/lab2")
 
 find_package(Python3 QUIET COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)

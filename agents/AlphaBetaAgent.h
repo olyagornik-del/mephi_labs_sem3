@@ -10,11 +10,12 @@ private:
 
     // оценивает позицию в пределах alpha и beta, чтобы пропускать лишние ветки
     SearchResult Search(Board &board, Symbol turn, int remaining_depth,
-                        std::int64_t alpha, std::int64_t beta) const;
+                        std::int64_t alpha, std::int64_t beta, const Deadline &deadline) const;
 
 public:
-    // запоминает символ агента и глубину в отдельных ходах
-    AlphaBetaAgent(Symbol player, int depth);
+    // запоминает символ агента, глубину в отдельных ходах и необязательный лимит времени
+    AlphaBetaAgent(Symbol player, int depth,
+                   std::optional<std::chrono::milliseconds> time_limit = std::nullopt);
 
     // выбирает ход с альфа-бета-отсечением и сохраняет исходную позицию
     SearchResult ChooseMove(Board &board) const override;
