@@ -28,14 +28,23 @@ add_executable(lab1_tests
 target_compile_options(lab1_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab1_tests PRIVATE -fsanitize=address,undefined)
 
-# ЛР-2: доска и проверки для обоих словарей
+# ЛР-2: игровая логика и проверки для обоих словарей
 add_executable(lab2_tests
         tests/lab2/test.cpp
         tests/lab2/testBoard.cpp
+        tests/lab2/testRules.cpp
+        tests/lab2/testMoveCandidates.cpp
+        tests/lab2/testPositions.cpp
         game/Coord.h
         game/Symbol.h
         game/Board.h
         game/Board.cpp
+        game/Rules.h
+        game/Rules.cpp
+        game/MoveCandidates.h
+        game/MoveCandidates.cpp
+        game/Positions.h
+        game/Positions.cpp
 )
 target_compile_options(lab2_tests PRIVATE -fsanitize=address,undefined -g -O1)
 target_link_options(lab2_tests PRIVATE -fsanitize=address,undefined)

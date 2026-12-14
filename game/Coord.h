@@ -4,6 +4,8 @@
 #include <cstddef> // std::size_t для результата хеширования
 #include <cstdint> // std::int64_t для 64-битных координат
 #include <functional> // std::hash для хеширования каждого числа
+#include <limits> // границы координат при смещении
+#include <optional> // смещение может вывести за границу диапазона координат
 
 struct Coord {
     std::int64_t x{};
@@ -16,6 +18,20 @@ struct Coord {
         if (x != other.x)
             return x < other.x;
         return y < other.y;
+    }
+
+    // возвращает клетку со смещением или пустой результат при выходе за диапазон int64_t
+    std::optional<Coord> Offset(std::int64_t dx, std::int64_t dy) const noexcept {
+        const auto can_add = [](std::int64_t value, std::int64_t delta) {
+            if (delta > 0)
+                return value <= std::numeric_limits<std::int64_t>::max() - delta;
+            if (delta < 0)
+                return value >= std::numeric_limits<std::int64_t>::min() - delta;
+            return true;
+        };
+        if (!can_add(x, dx) || !can_add(y, dy))
+            return std::nullopt;
+        return Coord{x + dx, y + dy};
     }
 };
 
