@@ -68,10 +68,25 @@ static void testCandidatesCoordinateLimits() {
 }
 
 template <class Storage>
+static void testCandidatesOrderAtCoordinateLimits() {
+    constexpr auto low = std::numeric_limits<std::int64_t>::min();
+    constexpr auto high = std::numeric_limits<std::int64_t>::max();
+    Board board(std::make_unique<Storage>());
+    board.Place({low, low}, Symbol::X);
+    board.Place({high, high}, Symbol::O);
+    const auto moves = GetOrderedMoveCandidates(board);
+    const Coord closest{high - 1, high - 1};
+    assert(moves.size() == 16);
+    assert(moves.front() == closest);
+    printf("  [OK] testCandidatesOrderAtCoordinateLimits\n");
+}
+
+template <class Storage>
 static void testCandidatesWithStorage() {
     testCandidatesOpeningAndUndo<Storage>();
     testCandidatesOverlappingWindows<Storage>();
     testCandidatesCoordinateLimits<Storage>();
+    testCandidatesOrderAtCoordinateLimits<Storage>();
 }
 
 void testMoveCandidatesAll() {

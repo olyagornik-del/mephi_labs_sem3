@@ -3,6 +3,7 @@ void testRulesAll();
 void testMoveCandidatesAll();
 void testPositionsAll();
 void testHeuristicAll();
+void testAgentsAll();
 
 int main() {
     testBoardAll();
@@ -10,4 +11,5 @@ int main() {
     testMoveCandidatesAll();
     testPositionsAll();
     testHeuristicAll();
+    testAgentsAll();
 }
