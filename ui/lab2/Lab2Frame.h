@@ -4,7 +4,7 @@
 #include <future> // результат фонового поиска, который забирает окно
 #include <memory> // окно владеет доской через std::unique_ptr
 #include <optional> // результат может быть только у одного алгоритма
-#include <wx/frame.h> // отдельное окно гомоку
+#include <wx/frame.h> // отдельное окно игры в крестики-нолики
 #include <wx/timer.h> // проверяет готовность поиска в потоке окна
 #include "../../game/Positions.h" // доска и последовательности ходов
 #include "../../metrics/SearchMetrics.h" // результаты поиска с длительностью

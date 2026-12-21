@@ -60,7 +60,7 @@ wxString FormatResult(const MeasuredSearch &search) {
 }
 
 Lab2Frame::Lab2Frame():
-    wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("ЛР-2 — Гомоку")),
+    wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("ЛР-2 — Крестики-нолики")),
     board(std::make_unique<Board>(MakeStorage(false))), search_timer(this) {
     auto *panel = new wxPanel(this);
     auto *layout = new wxBoxSizer(wxHORIZONTAL);

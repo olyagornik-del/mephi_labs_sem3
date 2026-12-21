@@ -1,7 +1,7 @@
 #include "Lab1Frame.h" // объявление главного окна
 #include "HashView.h" // схема корзин и цепочек
 #include "TreeView.h" // схема узлов AVL-дерева
-#include "../lab2/Lab2Frame.h" // отдельное окно игры гомоку
+#include "../lab2/Lab2Frame.h" // отдельное окно игры крестики-нолики
 
 #include <limits> // границы целочисленного ключа
 #include <wx/button.h> // кнопки операций
@@ -17,18 +17,18 @@
 Lab1Frame::Lab1Frame():
     wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("ЛР-1 — Словари")) {
     auto *menu = new wxMenu();
-    auto *gomoku_item = menu->Append(wxID_ANY, wxString::FromUTF8("Гомоку (ЛР-2)"));
+    auto *tic_tac_toe_item = menu->Append(wxID_ANY, wxString::FromUTF8("Крестики-нолики (ЛР-2)"));
     auto *menu_bar = new wxMenuBar();
     menu_bar->Append(menu, wxString::FromUTF8("ЛР-2"));
     SetMenuBar(menu_bar);
-    Bind(wxEVT_MENU, &Lab1Frame::OpenGomoku, this, gomoku_item->GetId());
+    Bind(wxEVT_MENU, &Lab1Frame::OpenTicTacToe, this, tic_tac_toe_item->GetId());
 
     auto *panel = new wxPanel(this);
     auto *content = new wxBoxSizer(wxHORIZONTAL);
     auto *layout = new wxBoxSizer(wxVERTICAL);
-    auto *gomoku_button = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Открыть ЛР-2 — Гомоку"));
-    layout->Add(gomoku_button, 0, wxLEFT | wxRIGHT | wxTOP, 16);
-    gomoku_button->Bind(wxEVT_BUTTON, &Lab1Frame::OpenGomoku, this);
+    auto *tic_tac_toe_button = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Открыть ЛР-2 — Крестики-нолики"));
+    layout->Add(tic_tac_toe_button, 0, wxLEFT | wxRIGHT | wxTOP, 16);
+    tic_tac_toe_button->Bind(wxEVT_BUTTON, &Lab1Frame::OpenTicTacToe, this);
 
     auto *fields = new wxFlexGridSizer(2, 8, 12);
     fields->AddGrowableCol(1); // при расширении окна растут поля, подписи остаются слева
@@ -92,12 +92,12 @@ Lab1Frame::Lab1Frame():
     key_input->SetFocus();
 }
 
-void Lab1Frame::OpenGomoku(wxCommandEvent &) {
-    if (!gomoku_frame)
-        gomoku_frame = new Lab2Frame();
-    gomoku_frame->Show();
-    gomoku_frame->Restore();
-    gomoku_frame->Raise();
+void Lab1Frame::OpenTicTacToe(wxCommandEvent &) {
+    if (!tic_tac_toe_frame)
+        tic_tac_toe_frame = new Lab2Frame();
+    tic_tac_toe_frame->Show();
+    tic_tac_toe_frame->Restore();
+    tic_tac_toe_frame->Raise();
 }
 
 Lab1Frame::Dictionary& Lab1Frame::GetActiveDictionary() {

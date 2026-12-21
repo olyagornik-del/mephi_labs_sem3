@@ -68,7 +68,7 @@ def draw_graph(summary, destination):
         )
 
     rect(0, 0, 1180, 750, "#edf2f7")
-    text(32, 49, "Гомоку · сравнение поиска", 32, weight=700)
+    text(32, 49, "Крестики-нолики · сравнение поиска", 32, weight=700)
     text(33, 78, "Медианы успешных прогонов · вертикальные отрезки показывают минимум и максимум времени", 15)
     for index, (name, color) in enumerate(SERIES.values()):
         x = 33 + 231 * index

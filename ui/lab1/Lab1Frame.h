@@ -32,14 +32,14 @@ private:
     TreeView *tree_view;
     HashView *hash_view;
     wxSimplebook *views;
-    wxWeakRef<wxFrame> gomoku_frame;
+    wxWeakRef<wxFrame> tic_tac_toe_frame;
 
     Dictionary& GetActiveDictionary();
     int ReadKey() const;
     void UpdateDictionaryInfo();
     void UpdateDictionaryView(std::optional<int> selected_key = std::nullopt);
-    // открывает гомоку или возвращает уже открытое окно на передний план
-    void OpenGomoku(wxCommandEvent &event);
+    // открывает крестики-нолики или возвращает уже открытое окно на передний план
+    void OpenTicTacToe(wxCommandEvent &event);
     void OnStorageChanged(wxCommandEvent &event);
     void OnAdd(wxCommandEvent &event);
     void OnFind(wxCommandEvent &event);

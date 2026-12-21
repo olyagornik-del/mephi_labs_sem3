@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="750" viewBox="0 0 1180 750">
 <rect x="0" y="0" width="1180" height="750" rx="0" fill="#edf2f7"/>
-<text x="32" y="49" font-family="Arial, sans-serif" font-size="32" fill="#27354a" text-anchor="start" font-weight="700">Гомоку · сравнение поиска</text>
+<text x="32" y="49" font-family="Arial, sans-serif" font-size="32" fill="#27354a" text-anchor="start" font-weight="700">Крестики-нолики · сравнение поиска</text>
 <text x="33" y="78" font-family="Arial, sans-serif" font-size="15" fill="#27354a" text-anchor="start" font-weight="400">Медианы успешных прогонов · вертикальные отрезки показывают минимум и максимум времени</text>
 <line x1="33.00" y1="105.00" x2="57.00" y2="105.00" stroke="#633eb2" stroke-width="3"/>
 <text x="66" y="110" font-family="Arial, sans-serif" font-size="13" fill="#633eb2" text-anchor="start" font-weight="700">Минимакс · AVL</text>
