@@ -30,6 +30,8 @@ private:
     std::unique_ptr<Board> board;
     bool use_hash{};
     std::optional<Coord> hint;
+    std::optional<Coord> minimax_move;
+    std::optional<Coord> alpha_beta_move;
     SearchAction search_action{SearchAction::Hint};
     std::future<SearchResults> pending_search;
     wxTimer search_timer;
@@ -42,6 +44,8 @@ private:
     wxCheckBox *analysis_mode;
     wxButton *hint_button;
     wxButton *compare_button;
+    wxButton *minimax_show_button;
+    wxButton *alpha_beta_show_button;
     wxStaticText *turn_text;
     wxStaticText *center_text;
     wxTextCtrl *minimax_text;

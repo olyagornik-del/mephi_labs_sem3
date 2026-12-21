@@ -77,17 +77,27 @@ Lab2Frame::Lab2Frame():
     sidebar->Add(controls, 0, wxEXPAND | wxBOTTOM, FromDIP(14));
 
     auto *results = new wxBoxSizer(wxHORIZONTAL);
-    const auto add_result = [this, panel, results](const char *name) {
+    const auto add_result = [this, panel, results](const char *name, wxButton *&show_button) {
         auto *column = new wxStaticBoxSizer(wxVERTICAL, panel, wxString::FromUTF8(name));
         auto *output = new wxTextCtrl(column->GetStaticBox(), wxID_ANY, wxEmptyString,
                                       wxDefaultPosition, FromDIP(wxSize(142, 92)),
                                       wxTE_READONLY | wxTE_MULTILINE | wxTE_DONTWRAP);
         column->Add(output, 1, wxEXPAND | wxALL, FromDIP(4));
+        show_button = new wxButton(column->GetStaticBox(), wxID_ANY, wxString::FromUTF8("Показать ход"));
+        column->Add(show_button, 0, wxEXPAND | wxALL, FromDIP(4));
         results->Add(column, 1, wxEXPAND | wxRIGHT, FromDIP(4));
         return output;
     };
-    minimax_text = add_result("Минимакс");
-    alpha_beta_text = add_result("Альфа-бета");
+    minimax_text = add_result("Минимакс (М)", minimax_show_button);
+    alpha_beta_text = add_result("Альфа-бета (А)", alpha_beta_show_button);
+    minimax_show_button->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+        if (minimax_move)
+            CenterField(*minimax_move);
+    });
+    alpha_beta_show_button->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+        if (alpha_beta_move)
+            CenterField(*alpha_beta_move);
+    });
     sidebar->Add(results, 0, wxEXPAND);
     layout->Add(sidebar, 0, wxEXPAND);
     auto *page = new wxBoxSizer(wxVERTICAL);
@@ -219,6 +229,8 @@ void Lab2Frame::UpdatePosition() {
     controls->Enable(!searching);
     hint_button->Enable(!searching && winner == Symbol::None && turn == Symbol::O);
     compare_button->Enable(!searching && winner == Symbol::None);
+    minimax_show_button->Enable(minimax_move.has_value());
+    alpha_beta_show_button->Enable(alpha_beta_move.has_value());
     if (winner == Symbol::X)
         turn_text->SetLabel(wxString::FromUTF8("Победили крестики (X)"));
     else if (winner == Symbol::O)
@@ -229,11 +241,14 @@ void Lab2Frame::UpdatePosition() {
     else
         turn_text->SetLabel(wxString::FromUTF8(turn == Symbol::X
             ? "Ваш ход — крестик (X)" : "Ход компьютера — нолик (O)"));
-    board_view->ShowPosition(*board, hint, analysis_mode->GetValue() ? Symbol::None : winner);
+    board_view->ShowPosition(*board, hint, minimax_move, alpha_beta_move,
+                             analysis_mode->GetValue() ? Symbol::None : winner);
 }
 
 void Lab2Frame::ClearResults() {
     hint.reset();
+    minimax_move.reset();
+    alpha_beta_move.reset();
     minimax_text->ChangeValue(wxEmptyString);
     alpha_beta_text->ChangeValue(wxEmptyString);
     SetStatusText(wxEmptyString);
@@ -290,12 +305,13 @@ void Lab2Frame::OnChooseSample(wxCommandEvent &) {
     for (const Position &sample : samples)
         choices.Add(wxString::FromUTF8(sample.id.data(), sample.id.size()));
 
-    wxSingleChoiceDialog dialog(this, wxString::FromUTF8("В этих позициях уже сыграны ходы. Выберите пример для анализа."),
+    wxSingleChoiceDialog dialog(this, wxString::FromUTF8("В этих позициях уже сыграны ходы. Выберите пример для продолжения игры с компьютером."),
                                 wxString::FromUTF8("Примеры позиций"), choices);
     if (dialog.ShowModal() != wxID_OK)
         return;
     try {
-        SetPosition(CreatePositionBoard(samples[dialog.GetSelection()], MakeStorage(use_hash)), true);
+        SetPosition(CreatePositionBoard(samples[dialog.GetSelection()], MakeStorage(use_hash)), false);
+        StartAutomaticReply();
     } catch (const std::exception &error) {
         SetStatusText(wxString::FromUTF8(error.what()));
     }
@@ -374,7 +390,8 @@ void Lab2Frame::StartSearch(SearchAction action) {
                 }
                 return results;
             });
-        SetStatusText(wxString::FromUTF8("Идёт поиск хода…"));
+        SetStatusText(wxString::FromUTF8(action == SearchAction::Compare
+            ? "Идёт сравнение алгоритмов…" : "Идёт поиск хода…"));
     } catch (const std::exception &error) {
         search_timer.Stop();
         SetStatusText(wxString::FromUTF8(error.what()));
@@ -396,7 +413,13 @@ void Lab2Frame::OnSearchReady(wxTimerEvent &) {
             minimax_text->ChangeValue(FormatResult(*results.minimax));
         if (results.alpha_beta)
             alpha_beta_text->ChangeValue(FormatResult(*results.alpha_beta));
-        if (search_action != SearchAction::Compare) {
+        if (search_action == SearchAction::Compare) {
+            if (results.minimax)
+                minimax_move = results.minimax->result.move;
+            if (results.alpha_beta)
+                alpha_beta_move = results.alpha_beta->result.move;
+            SetStatusText(wxString::FromUTF8("Сравнение завершено. М — Минимакс, А — альфа-бета."));
+        } else {
             const auto &search = results.minimax ? *results.minimax : *results.alpha_beta;
             if (!search.result.move) {
                 SetStatusText(wxString::FromUTF8("Поиск не нашёл доступного хода."));
