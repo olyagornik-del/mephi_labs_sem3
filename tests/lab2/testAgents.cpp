@@ -5,7 +5,8 @@
 #include "../../agents/MinimaxAgent.h" // полный перебор для сравнения
 #include "../../atd/HashDictionary.h" // проверки на хеш-словаре
 #include "../../atd/TreeDictionary.h" // проверки на AVL-словаре
-#include "../../game/Positions.h" // готовые позиции для сравнения словарей
+#include "../../examples/SamplePositions.h" // готовые позиции для сравнения словарей
+#include "../../game/Positions.h" // восстановление доски по истории
 #include "../../game/Rules.h" // проверка победы после выбранного хода
 #include "../../my_except.h" // исключение для проверки отката при ошибке
 

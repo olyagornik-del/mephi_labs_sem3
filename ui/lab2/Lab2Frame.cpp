@@ -25,6 +25,8 @@
 #include "../../atd/HashDictionary.h" // хранилище клеток на хеш-таблице
 #include "../../atd/TreeDictionary.h" // хранилище клеток на AVL-дереве
 #include "../../core/DynamicArray.h" // накопление ходов при ручном вводе
+#include "../../examples/SamplePositions.h" // готовые примеры позиций
+#include "../../game/Positions.h" // восстановление доски по истории
 #include "../../game/Rules.h" // определение победителя
 #include "../../my_except.h" // ошибки ручного ввода
 

@@ -1,7 +1,7 @@
 #include "MinimaxAgent.h" // объявление Минимакса
 
 #include "Heuristic.h" // оценка позиции без кандидатов на ход
-#include "../game/MoveCandidates.h" // кандидаты в порядке перебора
+#include "MoveCandidates.h" // кандидаты в порядке перебора
 #include "../my_except.h" // ошибка при некорректном символе или глубине
 
 MinimaxAgent::MinimaxAgent(Symbol player, int depth, std::optional<std::chrono::milliseconds> time_limit):

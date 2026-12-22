@@ -6,7 +6,8 @@
 #include "../../agents/Heuristic.h" // EvaluatePosition
 #include "../../atd/HashDictionary.h" // доска на хеш-словаре
 #include "../../atd/TreeDictionary.h" // доска на AVL-словаре
-#include "../../game/Positions.h" // позиции из Python для сравнения оценок
+#include "../../examples/SamplePositions.h" // позиции из Python для сравнения оценок
+#include "../../game/Positions.h" // восстановление доски по истории
 #include "../../my_except.h" // ошибка при оценке за Symbol::None
 
 template <class Storage>

@@ -38,16 +38,18 @@ set(LAB2_LOGIC_SOURCES
         agents/MinimaxAgent.cpp
         agents/AlphaBetaAgent.h
         agents/AlphaBetaAgent.cpp
+        agents/MoveCandidates.h
+        agents/MoveCandidates.cpp
         game/Coord.h
         game/Symbol.h
         game/Board.h
         game/Board.cpp
         game/Rules.h
         game/Rules.cpp
-        game/MoveCandidates.h
-        game/MoveCandidates.cpp
         game/Positions.h
         game/Positions.cpp
+        examples/SamplePositions.h
+        examples/SamplePositions.cpp
         metrics/SearchMetrics.h
         metrics/SearchMetrics.cpp
 )

@@ -3,7 +3,7 @@
 #include <algorithm> // std::max и std::min обновляют границы поиска
 #include <limits> // начальные границы охватывают все оценки
 #include "Heuristic.h" // оценка позиции без кандидатов на ход
-#include "../game/MoveCandidates.h" // тот же порядок ходов, что у Минимакса
+#include "MoveCandidates.h" // тот же порядок ходов, что у Минимакса
 #include "../my_except.h" // ошибка при некорректном символе или глубине
 
 AlphaBetaAgent::AlphaBetaAgent(Symbol player, int depth, std::optional<std::chrono::milliseconds> time_limit):

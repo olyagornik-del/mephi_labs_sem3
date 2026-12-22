@@ -6,7 +6,7 @@
 #include <vector> // ожидаемые списки ходов
 #include "../../atd/HashDictionary.h" // доска на хеш-словаре
 #include "../../atd/TreeDictionary.h" // доска на AVL-словаре
-#include "../../game/MoveCandidates.h" // GetMoveCandidates
+#include "../../agents/MoveCandidates.h" // GetMoveCandidates
 
 template <class Storage>
 static void testCandidatesOpeningAndUndo() {

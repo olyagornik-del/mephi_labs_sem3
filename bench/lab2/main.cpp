@@ -14,7 +14,8 @@
 #include "../../agents/MinimaxAgent.h" // полный перебор для сравнения
 #include "../../atd/HashDictionary.h" // хеш-словарь со штатным ростом
 #include "../../atd/TreeDictionary.h" // AVL-словарь
-#include "../../game/Positions.h" // одинаковая история ходов для каждого прогона
+#include "../../examples/SamplePositions.h" // готовые позиции для замеров
+#include "../../game/Positions.h" // восстановление истории перед каждым прогоном
 #include "../../metrics/SearchMetrics.h" // тот же замер, что в игровом окне
 
 namespace {

@@ -3,7 +3,8 @@
 #include <memory> // std::make_unique создаёт словарь для новой доски
 #include "../../atd/HashDictionary.h" // загрузка позиции на хеш-словарь
 #include "../../atd/TreeDictionary.h" // загрузка позиции на AVL-словарь
-#include "../../game/Positions.h" // готовые позиции и функция их загрузки
+#include "../../examples/SamplePositions.h" // готовые позиции для проверки
+#include "../../game/Positions.h" // восстановление доски по истории
 #include "../../game/Rules.h" // GetWinner проверяет, продолжается ли партия
 #include "../../my_except.h" // ошибки повторного хода и хода после победы
 
